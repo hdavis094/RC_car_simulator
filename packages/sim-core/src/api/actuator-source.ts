@@ -92,6 +92,8 @@ export interface FirmwareSourceOptions {
   readonly cwd?: string;
   /** Wall-clock stall timeout; default 2000 ms. */
   readonly stallTimeoutMs?: number;
+  /** One wall-clock deadline from spawn until CONFIG is sent, start or restart. */
+  readonly startupTimeoutMs?: number;
   /** Bind address for firmware servers, sent in CONFIG; default 127.0.0.1. */
   readonly bindAddress?: string;
 }

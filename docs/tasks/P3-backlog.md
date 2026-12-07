@@ -11,16 +11,20 @@ Phase 3 execution was authorized after P2-01 merged. The physical gamepad walkth
 
 ## Deferred integration and Phase 1 follow-ups
 
-- Carry scripted TCP input in `STEP.tcpInput` so headless scenarios can deliver commands at the exact tick without relying on loopback timing. See [P1-H](P1-H-firmware-bridge.md).
-- Add optional `ScenarioResult.diagnostics` so assertion failures and undelivered commands can be reported alongside the original run end. Consider exposing `startupTimeoutMs` on the public firmware source options. See [P1-H](P1-H-firmware-bridge.md).
-- Add `ControlApi.state()` for consumers that mount after connecting. Consider raw send and raw-line events on `ControlClient` so the desktop can remove its local relay. Improve HMR cleanup and defer formatting of hidden Network Console history. See [P1-F](P1-F-world-viewer.md).
-- Tighten the World renderer tests for frame-loop restart and cone pixels. Review out-of-order track loads if track loading becomes asynchronous. See [P1-F](P1-F-world-viewer.md).
-- Keep in-memory Workbench edits on a failed reload, cover same-project asynchronous races, clear recovered catalog errors, and reconcile simultaneous alerts. See [P1-E](P1-E-workbench.md).
-- Set native PTY helper permissions at packaging time. Review external compiler diagnostic links, Finder/Dock shell locale, concurrent project opens, the Electron permission check handler and stale editor reloads. See [P1-D](P1-D-app-shell-terminal.md).
-- Make HAL cache cleanup tolerate unrelated filesystem errors and active long builds, and use a deterministic full-backlog fixture for connection timeouts. See [P1-C](P1-C-hal.md).
-- Extend sensor coverage for rotated IMU acceleration, distance sample duration, HC-SR04 pin detection and echo edge cases. Review voltage-divider battery selection and update rate, share gravity constants and reuse sensor test helpers. See [P1-B](P1-B-sensor-models.md).
-- Forward test-runner shutdown to detached firmware tests, revisit watchdog granularity on slow hosts, document the first reconnect telemetry slot and define a separate ToF failure reading. Validate platform-specific firmware hardware builds when Phase 3 adds flashing. See [P1-G](P1-G-starter-firmware.md).
-- Verify simulation determinism on Intel macOS. See [P1-A](P1-A-sim-core-physics.md).
+These are scheduled as Phase 4:
+
+- **[P4-01 Scripted TCP input and scenario diagnostics](P4-01-scripted-input.md)** [Claude]: `STEP.tcpInput`, `ScenarioResult.diagnostics`, `startupTimeoutMs`, and the P1-C HAL build-cache and connect-test fixes.
+- **[P4-02 Sensor model and starter firmware follow-ups](P4-02-sensor-firmware-followups.md)** [Codex]: the P1-B sensor edge cases and tests, and the P1-G firmware items, including `tof_mm: -1` for a failed sensor.
+- **[P4-03 Desktop shell, terminal and Workbench robustness](P4-03-desktop-shell-workbench.md)** [Codex]: the P1-D and P1-E follow-ups.
+- **[P4-04 3D World and Network Console follow-ups](P4-04-world-followups.md)** [Antigravity]: the P1-F follow-ups.
+
+Done on `main` without a brief:
+
+- A shared `GRAVITY_MS2` in the sim-core API, and `-1` in `tof_mm` for a failed distance sensor.
+- Determinism on Intel macOS: CI now runs `pnpm verify`, golden hashes included, on `macos-15-intel`.
+- node-pty helper permissions at packaging time (P3-05) and the template copy filter (P2-01).
+
+Declined: `ControlApi.state()` and raw send / raw-line events on `ControlClient`. The desktop's per-API tracker and local relay already cover the app as wired.
 
 ## Beyond v1 (not scheduled)
 

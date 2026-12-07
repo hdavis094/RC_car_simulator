@@ -26,6 +26,7 @@ For the Claude session that runs the build from T3 Code. You dispatch task brief
   - **Wave 2**: B, F, G, H, each starting as soon as its dependencies have merged.
 - **Phase 2 — integration.** P2-01 yourself. Then **stop for the user's demo review**.
 - **Phase 3.** Write the briefs from `docs/tasks/P3-backlog.md` and dispatch them the same way.
+- **Phase 4 — follow-ups.** P4-01 … P4-04 close the deferred items listed in `docs/tasks/P3-backlog.md`. All four can run at once.
 
 ## Dispatch
 

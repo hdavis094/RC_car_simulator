@@ -53,6 +53,11 @@ export interface ScenarioResult {
    * run, in tick order (a run with no firmware serial output hashes zero bytes).
    */
   readonly serialHash: string;
+  /**
+   * Plain-language notes explaining the result, such as failed assertions or
+   * control lines that were never delivered. Absent when there is nothing to say.
+   */
+  readonly diagnostics?: readonly string[];
   readonly wallMs: number;
 }
 
