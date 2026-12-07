@@ -33,7 +33,7 @@ export const Telemetry = z.object({
   estop: z.boolean(),
   throttle: unit,
   steer: unit,
-  tof_mm: z.array(z.int().min(0)).optional(),
+  tof_mm: z.array(z.int().min(-1)).optional(),
   batt_mv: z.int().min(0).optional(),
   yaw_dps: z.number().optional(),
 });

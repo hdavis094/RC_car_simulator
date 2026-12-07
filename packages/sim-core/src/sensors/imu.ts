@@ -1,10 +1,7 @@
 import type { PartContext } from '../api/parts.ts';
 import type { SensorContext, SensorModel, SensorReading } from '../api/sensors.ts';
-import type { Vec3 } from '../api/math.ts';
+import { GRAVITY_MS2, type Vec3 } from '../api/math.ts';
 import { sensorTransform, worldToBody } from './pose.ts';
-
-/** Gravity, m/s² (matches the world's vertical gravity). */
-const GRAVITY_MS2 = 9.81;
 
 export function createImuSensorModel(part: PartContext): SensorModel {
   const definition = part.definition;

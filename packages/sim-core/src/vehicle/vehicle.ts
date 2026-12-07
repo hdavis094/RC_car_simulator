@@ -4,7 +4,7 @@ import type {
   RigidBody,
   World as RapierWorld,
 } from '@dimforge/rapier3d-deterministic-compat';
-import type { Pose, Quat, Vec3 } from '../api/math.ts';
+import { GRAVITY_MS2, type Pose, type Quat, type Vec3 } from '../api/math.ts';
 import {
   WHEEL_ORDER,
   type Vehicle,
@@ -17,8 +17,6 @@ import { quatMul, quatX, quatY, rotate } from '../world/quat.ts';
 import type { VehicleParams } from './params.ts';
 import { brakeTorqueNm, motorLoad } from './powertrain.ts';
 import { tyreImpulse } from './tyre.ts';
-
-const GRAVITY = 9.81;
 
 /** Suspension and tyre tuning for a 1/10 car (stage 1: arcade-believable, not measured). */
 const TUNING = {
@@ -144,8 +142,8 @@ export class RapierVehicle implements Vehicle {
       const alongShare = z < 0 ? frontShare : 1 - frontShare;
       const acrossShare = x < 0 ? 1 - leftShare : leftShare;
       const share = alongShare * acrossShare;
-      loads.push(share * m * GRAVITY);
-      const sag = (GRAVITY * share) / TUNING.stiffness;
+      loads.push(share * m * GRAVITY_MS2);
+      const sag = (GRAVITY_MS2 * share) / TUNING.stiffness;
       const hardPointY = Rw + TUNING.restLengthM - sag;
       const hardPoint: Vec3 = [x - cogM[0], hardPointY - cogM[1], z - cogM[2]];
       this.#hardPoints.push(hardPoint);

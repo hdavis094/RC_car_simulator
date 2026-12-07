@@ -15,3 +15,6 @@ export interface Pose {
 }
 
 export const IDENTITY_QUAT: Quat = [0, 0, 0, 1];
+
+/** Standard gravity in m/s², shared by the world, vehicle and sensor models. */
+export const GRAVITY_MS2 = 9.81;

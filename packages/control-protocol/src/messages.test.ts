@@ -13,6 +13,16 @@ describe('messages', () => {
     });
   });
 
+  it('accepts -1 as a failed distance sensor and rejects lower values', () => {
+    const line = (tof: string) =>
+      `{"t":"telemetry","ms":1,"mode":"auto","estop":false,"throttle":0,"steer":0,"tof_mm":${tof}}`;
+    expect(parseCarLine(line('[-1,0,640]'))).toMatchObject({
+      ok: true,
+      message: { tof_mm: [-1, 0, 640] },
+    });
+    expect(parseCarLine(line('[-2]')).ok).toBe(false);
+  });
+
   it('clamps drive values and strips unknown fields', () => {
     expect(parseClientLine('{"t":"drive","seq":1,"throttle":1.5,"steer":-9,"x":1}')).toEqual({
       ok: true,

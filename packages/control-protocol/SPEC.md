@@ -43,7 +43,7 @@ The car sends `telemetry` continuously, so a client may treat about 1.5 s of sil
 | `estop` | boolean | E-stop is latched |
 | `throttle` | number, −1..1 | Throttle being applied now (0 after failsafe or e-stop) |
 | `steer` | number, −1..1 | Steering being applied now; −1 is full left |
-| `tof_mm` | integer[] (optional) | Distance sensors, left to right; 0 means no target in range |
+| `tof_mm` | integer[] (optional) | Distance sensors, left to right; 0 means no target in range, −1 means the sensor failed or gave no reading |
 | `batt_mv` | integer (optional) | Battery voltage, mV |
 | `yaw_dps` | number (optional) | Yaw rate in °/s, positive turning left |
 

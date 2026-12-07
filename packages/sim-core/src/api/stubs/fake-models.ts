@@ -1,4 +1,5 @@
 import type { ActuatorModel, ActuatorOutput, PwmSignal } from '../actuators.ts';
+import { GRAVITY_MS2 } from '../math.ts';
 import type { PartContext } from '../parts.ts';
 import type { SensorBeam, SensorContext, SensorModel, SensorReading } from '../sensors.ts';
 
@@ -68,7 +69,7 @@ export function createFakeSensorModel(
       return { type: 'distance', tUs, mm: fixed.mm ?? 1000, status: 'valid' };
     }
     if (behavior.template === 'imu') {
-      return { type: 'imu', tUs, accel: [0, 0, 9.81], gyro: [0, 0, 0], tempC: 25 };
+      return { type: 'imu', tUs, accel: [0, 0, GRAVITY_MS2], gyro: [0, 0, 0], tempC: 25 };
     }
     return { type: 'analog', tUs, volts: fixed.volts ?? 2 };
   };

@@ -5,7 +5,7 @@ import type {
   World as RapierWorld,
 } from '@dimforge/rapier3d-deterministic-compat';
 import type { Obstacle, Track, World as WorldFile } from '@rcsim/schema';
-import type { Quat, Vec3 } from '../api/math.ts';
+import { GRAVITY_MS2, type Quat, type Vec3 } from '../api/math.ts';
 import type { VehicleSpec } from '../api/vehicle.ts';
 import type {
   CollisionEvent,
@@ -24,7 +24,6 @@ import { quatY } from './quat.ts';
 import { GROUP, groups, loadRapier, type Rapier } from './rapier.ts';
 import { offsetLoop, sampleCentreline, simplifyLoop, type Point2 } from './track-geometry.ts';
 
-const GRAVITY = 9.81;
 const WALL_THICKNESS_M = 0.04;
 /** Wall pieces may deviate this far from the true curve. */
 const WALL_TOLERANCE_M = 0.004;
@@ -101,7 +100,7 @@ export class PhysicsWorld implements World {
     this.#rapier = rapier;
     this.#file = file;
     this.track = track;
-    this.#world = new rapier.World({ x: 0, y: -GRAVITY, z: 0 });
+    this.#world = new rapier.World({ x: 0, y: -GRAVITY_MS2, z: 0 });
     this.#events = new rapier.EventQueue(true);
     this.#buildGround();
     this.#buildWalls();
