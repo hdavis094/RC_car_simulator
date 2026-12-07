@@ -1,6 +1,6 @@
 # P3-06 — Desktop polish
 
-Status: in-review
+Status: done
 Agent: Codex
 Branch: ws/p3-06
 Depends on: P3-01, P3-02, P3-03, P3-04, P3-05

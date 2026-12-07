@@ -1,6 +1,6 @@
 # P3-05 — Packaged Linux and macOS apps
 
-Status: in-review
+Status: done
 Agent: OpenCode
 Branch: ws/p3-05
 Depends on: P3-01 and P3-04 for final package verification

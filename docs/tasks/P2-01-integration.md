@@ -1,6 +1,6 @@
 # P2-01 — Integration and the v1 demo
 
-Status: in-review
+Status: done
 Agent: Claude (initial scenario), Codex (integration), Gemini (Playwright demo)
 Branch: ws/p2-01
 Depends on: all of Phase 1

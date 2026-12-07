@@ -1,6 +1,6 @@
 # P3-04 — WebSocket phone control
 
-Status: in-review
+Status: done
 Agent: Codex
 Branch: ws/p3-04
 Depends on: P2-01 integration (merged)

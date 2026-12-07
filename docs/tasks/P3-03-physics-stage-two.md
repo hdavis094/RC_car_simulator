@@ -1,6 +1,6 @@
 # P3-03 — Physics stage 2
 
-Status: in-review
+Status: done
 Agent: Claude
 Branch: ws/p3-03
 Depends on: P2-01 integration (merged)
