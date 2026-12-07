@@ -3,11 +3,13 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Diagnostic, ProjectInfo, RcsimApi } from '../../shared/ipc.ts';
 import { parseIpcError } from '../../shared/ipc.ts';
 import { TerminalRoot } from '../terminal/index.ts';
+import { PlatformioActions } from '../terminal/PlatformioActions.tsx';
 import { useEditorStore } from '../terminal/editor-state.ts';
 import { WorkbenchRoot } from '../workbench/index.ts';
 import { useWorkbenchStore } from '../workbench/workbench-store.ts';
 import { WorldRoot, createWorldDockTabs } from '../world/index.ts';
 import { BottomPanel } from './BottomPanel.tsx';
+import { PreferencesPanel } from './PreferencesPanel.tsx';
 import { ENVIRONMENTS, useEnvironmentStore, type Environment } from './environment-store.ts';
 import { useSessionStore } from './session.ts';
 import { hasUnsavedChanges } from './unsaved.ts';
@@ -22,6 +24,8 @@ const LABELS: Record<Environment, string> = {
 export function App({ api = window.rcsim }: { api?: RcsimApi }): ReactNode {
   const current = useEnvironmentStore((state) => state.current);
   const show = useEnvironmentStore((state) => state.show);
+  const [ready, setReady] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [project, setProject] = useState<ProjectInfo | null>(null);
   const [recent, setRecent] = useState<readonly ProjectInfo[]>([]);
   const [newProject, setNewProject] = useState(false);
@@ -48,10 +52,14 @@ export function App({ api = window.rcsim }: { api?: RcsimApi }): ReactNode {
         if (alive) {
           setProject(project);
           setRecent(recent);
+          setReady(true);
         }
       })
       .catch((error) => {
-        if (alive) setError(parseIpcError(error).message);
+        if (alive) {
+          setError(parseIpcError(error).message);
+          setReady(true);
+        }
       });
     const offBuild = api.build.onEvent((event) => useSessionStore.getState().buildEvent(event));
     const offRun = api.run.onStatus((run) => useSessionStore.setState({ run }));
@@ -86,8 +94,15 @@ export function App({ api = window.rcsim }: { api?: RcsimApi }): ReactNode {
         setRecent(await api.project.recent());
         show('terminal');
       }
-    } catch (error) {
-      report(error);
+    } catch (cause) {
+      const parsed = parseIpcError(cause);
+      if (dir && !create && parsed.code === 'not-found') {
+        setError(
+          `The recent project folder is missing. Choose Open project to locate it. (${dir})`,
+        );
+      } else {
+        report(cause);
+      }
     } finally {
       setWorking(false);
     }
@@ -100,12 +115,13 @@ export function App({ api = window.rcsim }: { api?: RcsimApi }): ReactNode {
     }
     if (hasUnsavedChanges()) throw new Error('Some edits changed while saving. Try again.');
   };
-  const build = async (): Promise<void> => {
-    if (!project || buildStatus === 'building') return;
+  const build = async (start: () => Promise<{ readonly buildId: string }>): Promise<void> => {
+    if (!project || working || useSessionStore.getState().buildStatus === 'building') return;
+    setError('');
     useSessionStore.getState().startBuild();
     try {
       await saveProjectEdits();
-      const { buildId } = await api.build.start('sim');
+      const { buildId } = await start();
       useSessionStore.setState({ buildId });
     } catch (error) {
       report(error);
@@ -156,7 +172,7 @@ export function App({ api = window.rcsim }: { api?: RcsimApi }): ReactNode {
             <select
               aria-label="Recent projects"
               value=""
-              disabled={working || buildStatus === 'building'}
+              disabled={recent.length === 0 || working || buildStatus === 'building'}
               onChange={(event) => {
                 if (event.target.value) void openProject(event.target.value);
               }}
@@ -177,6 +193,7 @@ export function App({ api = window.rcsim }: { api?: RcsimApi }): ReactNode {
             <button
               key={environment}
               type="button"
+              data-action={`show-${environment}`}
               aria-pressed={environment === current}
               onClick={() => show(environment)}
             >
@@ -185,6 +202,15 @@ export function App({ api = window.rcsim }: { api?: RcsimApi }): ReactNode {
           ))}
         </nav>
         <div className="build-actions">
+          <button
+            type="button"
+            data-action="settings"
+            aria-expanded={settingsOpen}
+            aria-controls="app-settings"
+            onClick={() => setSettingsOpen((open) => !open)}
+          >
+            Settings
+          </button>
           <button
             type="button"
             data-action="save-file"
@@ -205,19 +231,34 @@ export function App({ api = window.rcsim }: { api?: RcsimApi }): ReactNode {
               Cancel build
             </button>
           ) : null}
+          {project && current === 'terminal' ? (
+            <PlatformioActions
+              hardware={api.hardware}
+              disabled={working || buildStatus === 'building'}
+              build={() => build(() => api.build.start('esp32'))}
+              report={report}
+            />
+          ) : null}
           <button
             type="button"
             className="primary"
             data-action="build"
             disabled={!project || working || buildStatus === 'building'}
             onClick={() => {
-              void build();
+              void build(() => api.build.start('sim'));
             }}
           >
             {buildStatus === 'building' ? 'Building…' : 'Build for Sim'}
           </button>
         </div>
       </div>
+      {settingsOpen ? <PreferencesPanel /> : null}
+      {ready && !project && !newProject ? (
+        <section className="first-run" aria-label="Getting started">
+          New project starts with ESP32 wiring and starter firmware. Use Open project for an
+          existing car folder.
+        </section>
+      ) : null}
       {error ? (
         <div className="notice app-notice" role="alert">
           {error}
@@ -269,7 +310,14 @@ export function App({ api = window.rcsim }: { api?: RcsimApi }): ReactNode {
           </div>
         </main>
         {project ? (
-          <BottomPanel api={api} projectDir={project.dir} jump={jump} tabs={worldDockTabs} />
+          <BottomPanel
+            api={api}
+            projectDir={project.dir}
+            jump={jump}
+            tabs={worldDockTabs}
+            flash={(port) => build(() => api.hardware.flash(port))}
+            flashDisabled={working || buildStatus === 'building'}
+          />
         ) : null}
       </div>
       <footer className="status-bar">

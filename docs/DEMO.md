@@ -30,3 +30,16 @@
 ## Headless acceptance
 
 Run `pnpm test:scenarios` to build the starter firmware and check the 60-second seed-1 run. Run `node scenarios/run.ts --seeds 1-10` to report all ten seeds. Run `pnpm verify` for the full suite, including the Playwright desktop demo.
+
+
+## Desktop settings
+
+Open **Settings** to choose the dock position, initial simulation speed, or physics model. These preferences persist across restarts. Use Cmd or Ctrl with 1, 2, or 3 to switch environments, and Cmd or Ctrl with comma to open Settings. Pick physics **Stage 1** and speed **1×** for the v1 walkthrough above.
+
+## Phase 3 features
+
+- [Build, flash, and monitor an ESP32](HARDWARE.md) from Terminal and the USB Serial Monitor.
+- [Drive from a phone](PHONE-CONTROL.md) using a session link from Network Console.
+- [Install the AppImage or DMG](INSTALL.md) and set up the host compiler.
+- [Exercise stage 2 physics](PHYSICS.md) by choosing it in Settings before Run.
+- [Test the firmware failsafe](NETWORK-FAULTS.md) by applying network faults in 3D World.

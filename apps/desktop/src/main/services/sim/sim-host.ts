@@ -103,6 +103,9 @@ export class SimHost {
           this.schedule(session);
         }
         return;
+      case 'setNetFaults':
+        run.setNetFaults(action.faults);
+        return;
       case 'sendSerial':
         run.sendSerial(new TextEncoder().encode(action.text));
         return;
@@ -156,6 +159,7 @@ export class SimHost {
         track: action.track,
         world: action.world,
         seed: action.info.seed,
+        ...(action.physicsStage === undefined ? {} : { physicsStage: action.physicsStage }),
         source,
       });
     } catch (error) {
